@@ -363,7 +363,7 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
         </div>
 
         {/* Quick Actions */}
-        <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
+        <div className="flex items-center justify-start mt-2 text-xs text-muted-foreground">
           <div className="flex items-center space-x-4">
             <span>Press Enter to send</span>
             {isSpeaking && (
@@ -373,15 +373,6 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
               </div>
             )}
           </div>
-          
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-red-500 hover:text-red-600 hover:bg-red-50"
-          >
-            <AlertTriangle className="w-3 h-3 mr-1" />
-            Exit/Disconnect
-          </Button>
         </div>
       </div>
     </div>
