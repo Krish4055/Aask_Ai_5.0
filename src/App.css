@@ -2,3 +2,12 @@
   width: 100%;
   height: 100%;
 }
+
+/* Camera feed styles */
+.camera-feed {
+  transform: scaleX(-1);
+}
+
+.camera-canvas {
+  display: none;
+}

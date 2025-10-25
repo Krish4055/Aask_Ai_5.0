@@ -4,6 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { GeminiService } from '@/services/gemini.service';
+import './ChatWindow.css';
 import { 
   Send, 
   Mic, 
@@ -38,7 +40,7 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      content: "Hello! I'm Aask AI, your mental health support companion. I'm here to listen and help. How are you feeling today?",
+      content: "Welcome to a safe space for conversation. I'm Aask AI, your mental health companion, and I'm here to listen, understand, and support you through whatever you're experiencing. Whether you're feeling down, anxious, or just need someone to talk to, I'm here without judgment. How are you feeling today?",
       sender: 'ai',
       timestamp: new Date(),
     }
@@ -49,6 +51,8 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcription, setTranscription] = useState('');
   const [emergencyMode, setEmergencyMode] = useState(false);
+  
+  const geminiService = useRef<GeminiService>(new GeminiService());
   
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -96,7 +100,7 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
     return emergencyKeywords.some(keyword => lowerText.includes(keyword));
   };
 
-  const generateAIResponse = (userMessage: string, emotion: string): string => {
+  const generateAIResponse = async (userMessage: string, emotion: string): Promise<string> => {
     const isEmergency = checkForEmergency(userMessage);
     
     if (isEmergency) {
@@ -143,7 +147,7 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
     return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
 
     const userMessage: Message = {
@@ -159,18 +163,29 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
     setInputValue('');
     setIsTyping(true);
 
-    // Simulate AI response delay
-    setTimeout(() => {
+    try {
+      let aiResponseContent;
+      
+      if (userMessage.isEmergency) {
+        // Use local emergency response for immediate help
+        aiResponseContent = await generateAIResponse(inputValue, currentEmotion);
+      } else {
+        // Use Gemini for normal responses
+        aiResponseContent = await geminiService.current.getEmotionalResponse(
+          currentEmotion,
+          inputValue
+        );
+      }
+
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
-        content: generateAIResponse(inputValue, currentEmotion),
+        content: aiResponseContent,
         sender: 'ai',
         timestamp: new Date(),
         isEmergency: userMessage.isEmergency
       };
 
       setMessages(prev => [...prev, aiResponse]);
-      setIsTyping(false);
 
       // Text-to-speech for AI responses
       if ('speechSynthesis' in window) {
@@ -184,7 +199,28 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
         
         speechSynthesis.speak(utterance);
       }
-    }, 1500);
+    } catch (error) {
+      console.error('Error in chat response:', error);
+      
+      // Use meaningful fallback responses
+      const fallbackResponses = [
+        "I appreciate you sharing that with me, Krish. I want to create a safe space for you to express yourself. Could you tell me more about what's on your mind?",
+        "Thank you for opening up to me. Everyone's mental health journey is unique, and I'm here to support you. What made you decide to reach out today?",
+        "I'm genuinely interested in understanding your experience better. Sometimes talking about our feelings can help - would you like to share more about how you're doing?"
+      ];
+      
+      const fallbackResponse: Message = {
+        id: (Date.now() + 1).toString(),
+        content: fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)],
+        sender: 'ai',
+        timestamp: new Date(),
+        isEmergency: false
+      };
+      
+      setMessages(prev => [...prev, fallbackResponse]);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const toggleRecording = () => {
@@ -300,8 +336,8 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
                 <Card className="p-3 bg-muted">
                   <div className="flex space-x-1">
                     <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" />
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce-1" />
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce-2" />
                   </div>
                 </Card>
               </div>
