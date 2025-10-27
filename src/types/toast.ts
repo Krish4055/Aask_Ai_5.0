@@ -2,7 +2,7 @@ import * as React from "react"
 
 export interface ToastProps {
   id: string
-  variant?: "default" | "destructive"
+  variant?: "default" | "destructive" | "success"
   title?: React.ReactNode
   description?: React.ReactNode
   action?: React.ReactNode

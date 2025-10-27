@@ -19,6 +19,10 @@ import {
   Star
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { useNavigate } from 'react-router-dom';
+import ResourceCard from '@/components/ResourceCard';
+import MeditationCard from '@/components/MeditationCard';
+import { EXERCISES as DATA_EXERCISES, ARTICLES as DATA_ARTICLES, MEDITATIONS as DATA_MEDITATIONS } from '@/data/resources';
 
 interface RightSidebarProps {
   largeFont: boolean;
@@ -63,99 +67,29 @@ const crisisResources = [
   }
 ];
 
-const wellnessExercises = [
-  {
-    id: 1,
-    title: '4-7-8 Breathing',
-    description: 'Calming breath technique',
-    duration: '3 min',
-    icon: Wind,
-    category: 'breathing'
-  },
-  {
-    id: 2,
-    title: '5-4-3-2-1 Grounding',
-    description: 'Mindfulness grounding exercise',
-    duration: '5 min',
-    icon: Brain,
-    category: 'mindfulness'
-  },
-  {
-    id: 3,
-    title: 'Gratitude Reflection',
-    description: 'List 3 things you\'re grateful for',
-    duration: '2 min',
-    icon: Heart,
-    category: 'gratitude'
-  },
-  {
-    id: 4,
-    title: 'Progressive Muscle Relaxation',
-    description: 'Tension and release technique',
-    duration: '10 min',
-    icon: Star,
-    category: 'relaxation'
-  }
-];
+const wellnessExercises = DATA_EXERCISES.map((e, idx) => ({
+  id: e.id,
+  title: e.title,
+  description: e.description,
+  duration: e.duration ?? '',
+  icon: idx === 0 ? Wind : idx === 1 ? Brain : idx === 2 ? Heart : Star,
+  category: 'exercise'
+}));
 
-const articles = [
-  {
-    title: 'Understanding Anxiety: A Beginner\'s Guide',
-    category: 'Anxiety',
-    readTime: '5 min',
-    url: '#'
-  },
-  {
-    title: 'Sleep Hygiene: Better Rest for Better Mental Health',
-    category: 'Sleep',
-    readTime: '7 min',
-    url: '#'
-  },
-  {
-    title: 'Mindfulness in Daily Life',
-    category: 'Mindfulness',
-    readTime: '4 min',
-    url: '#'
-  },
-  {
-    title: 'Building Resilience Through Difficult Times',
-    category: 'Resilience',
-    readTime: '6 min',
-    url: '#'
-  }
-];
-
-const meditationVideos = [
-  {
-    title: '10-Minute Morning Meditation',
-    channel: 'Headspace',
-    duration: '10:00',
-    thumbnail: '🧘‍♀️'
-  },
-  {
-    title: 'Anxiety Relief Guided Meditation',
-    channel: 'Calm',
-    duration: '15:00',
-    thumbnail: '🌊'
-  },
-  {
-    title: 'Sleep Stories for Better Rest',
-    channel: 'Insight Timer',
-    duration: '20:00',
-    thumbnail: '🌙'
-  }
-];
+const articles = DATA_ARTICLES;
+const meditationVideos = DATA_MEDITATIONS;
 
 export function RightSidebar({ largeFont, currentEmotion }: RightSidebarProps) {
-  const [activeExercise, setActiveExercise] = useState<number | null>(null);
+  const [activeExercise, setActiveExercise] = useState<string | null>(null);
   const [highlightedResource, setHighlightedResource] = useState<string | null>(null);
 
-  const startExercise = (exerciseId: number) => {
+  const navigate = useNavigate();
+
+  const startExercise = (exerciseId: string) => {
+    // show active state briefly and navigate to exercise page
     setActiveExercise(exerciseId);
-    // Simulate exercise completion
-    setTimeout(() => {
-      setActiveExercise(null);
-    }, 3000);
+    setTimeout(() => setActiveExercise(null), 3000);
+    navigate(`/exercise/${encodeURIComponent(exerciseId)}`);
   };
 
   const highlightResource = (resourceName: string) => {
@@ -231,25 +165,8 @@ export function RightSidebar({ largeFont, currentEmotion }: RightSidebarProps) {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    {articles.map((article, index) => (
-                      <div key={index} className="p-3 rounded-lg border bg-background hover:bg-accent transition-colors cursor-pointer">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <h4 className={`font-medium ${largeFont ? 'text-base' : 'text-sm'}`}>
-                              {article.title}
-                            </h4>
-                            <div className="flex items-center space-x-2 mt-1">
-                              <Badge variant="outline" className="text-xs">
-                                {article.category}
-                              </Badge>
-                              <span className="text-xs text-muted-foreground">
-                                {article.readTime}
-                              </span>
-                            </div>
-                          </div>
-                          <ExternalLink className="w-4 h-4 text-muted-foreground" />
-                        </div>
-                      </div>
+                    {articles.map((article) => (
+                      <ResourceCard key={article.id} resource={{ id: article.id, title: article.title }} />
                     ))}
                   </CardContent>
                 </Card>
@@ -263,26 +180,8 @@ export function RightSidebar({ largeFont, currentEmotion }: RightSidebarProps) {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    {meditationVideos.map((video, index) => (
-                      <div key={index} className="p-3 rounded-lg border bg-background hover:bg-accent transition-colors cursor-pointer">
-                        <div className="flex items-center space-x-3">
-                          <div className="text-2xl">{video.thumbnail}</div>
-                          <div className="flex-1">
-                            <h4 className={`font-medium ${largeFont ? 'text-base' : 'text-sm'}`}>
-                              {video.title}
-                            </h4>
-                            <div className="flex items-center space-x-2 mt-1">
-                              <span className="text-xs text-muted-foreground">
-                                {video.channel}
-                              </span>
-                              <span className="text-xs text-muted-foreground">
-                                {video.duration}
-                              </span>
-                            </div>
-                          </div>
-                          <Play className="w-4 h-4 text-muted-foreground" />
-                        </div>
-                      </div>
+                    {meditationVideos.map((video) => (
+                      <MeditationCard key={video.id} video={{ id: video.id, title: video.title }} />
                     ))}
                   </CardContent>
                 </Card>

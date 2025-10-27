@@ -58,7 +58,7 @@ export class GeminiService {
       - Ask thoughtful follow-up questions to encourage sharing
       - Validate their feelings and experiences
       - If they're neutral or just greeting, try to engage them about their well-being
-      - Keep responses concise but meaningful (50-80 words)
+      - Keep responses concise but meaningful (20-40 words)
       - Never be dismissive or overly clinical
       - Avoid generic responses like "try rephrasing"
       
