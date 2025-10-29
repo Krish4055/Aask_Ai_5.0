@@ -112,9 +112,11 @@ export function ChatWindow({ currentEmotion, largeFont, onEmergencyDetected }: C
     // Emotion-aware responses
     if (emotion === 'sad') {
       const sadResponses = [
-        "I can sense you're going through a difficult time. It's okay to feel sad - these feelings are valid. Would you like to talk about what's troubling you?",
-        "I'm here to listen. Sometimes sharing what's on your mind can help lighten the emotional load. What's been weighing on you lately?",
-        "It sounds like you're dealing with some heavy emotions. Remember that it's okay to not be okay sometimes. How can I support you right now?"
+        "I can hear that you're carrying something heavy right now, and I want you to know that what you're feeling is completely valid. Depression can make everything feel darker than it is. You're not alone in this. Would you like to talk about what's been making you feel this way?",
+        "It sounds like you're in a difficult place emotionally. I want you to know that these feelings, as overwhelming as they might seem right now, are temporary. They don't define you or your future. What's one small thing that might bring you even a tiny bit of comfort today?",
+        "I hear the pain in what you're sharing. Depression is real, and it's not your fault. You're doing something brave by reaching out. Let's work through this together. What's been the hardest part for you lately?",
+        "Thank you for trusting me with how you're feeling. I know it takes courage to be vulnerable. You deserve compassion - especially from yourself. What would help you feel even slightly better right now?",
+        "I can sense you're struggling, and I want you to know that's okay. Depression tries to tell us we're alone, but you're not. I'm here, and your feelings matter. What's one thing that used to bring you joy?"
       ];
       return sadResponses[Math.floor(Math.random() * sadResponses.length)];
     }

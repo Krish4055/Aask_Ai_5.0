@@ -1,5 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import Index from "./pages/index";
+import Dashboard from "./pages/Dashboard";
+import ChatPage from "./pages/ChatPage";
+import SimpleFaceRecognition from "./pages/SimpleFaceRecognition";
+import MoodJournalPage from "./pages/MoodJournalPage";
+import WellnessPage from "./pages/WellnessPage";
 import NotFound from "./pages/NotFound";
 import AuthPage from "./pages/auth/AuthPage";
 import ExercisePage from "./pages/ExercisePage";
@@ -27,23 +31,43 @@ const routes = [
     children: [
       {
         index: true,
-        element: <ProtectedRoute><Index /></ProtectedRoute>,
+        element: isAuthenticated() ? <Navigate to="/dashboard" replace /> : <Navigate to="/auth" replace />,
+      },
+      {
+        path: "dashboard",
+        element: <ProtectedRoute><Dashboard /></ProtectedRoute>,
+      },
+      {
+        path: "chat",
+        element: <ProtectedRoute><ChatPage /></ProtectedRoute>,
+      },
+      {
+        path: "face-recognition",
+        element: <ProtectedRoute><SimpleFaceRecognition /></ProtectedRoute>,
+      },
+      {
+        path: "mood-journal",
+        element: <ProtectedRoute><MoodJournalPage /></ProtectedRoute>,
+      },
+      {
+        path: "wellness",
+        element: <ProtectedRoute><WellnessPage /></ProtectedRoute>,
       },
       {
         path: "auth",
-        element: isAuthenticated() ? <Navigate to="/" replace /> : <AuthPage />,
+        element: isAuthenticated() ? <Navigate to="/dashboard" replace /> : <AuthPage />,
       },
       {
         path: "exercise/:exerciseName",
-        element: <ExercisePage />,
+        element: <ProtectedRoute><ExercisePage /></ProtectedRoute>,
       },
       {
         path: "resource/:resourceId",
-        element: <ResourcePage />,
+        element: <ProtectedRoute><ResourcePage /></ProtectedRoute>,
       },
       {
         path: "meditation/:meditationId",
-        element: <MeditationPage />,
+        element: <ProtectedRoute><MeditationPage /></ProtectedRoute>,
       },
       {
         path: "*",
